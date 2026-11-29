@@ -6,6 +6,7 @@ type Categoria struct {
 	ID        uint   `gorm:"primaryKey" json:"id"`
 	Nome      string `json:"nome" binding:"required"`
 	Descricao string `json:"descricao" binding:"required"`
+	UsuarioID uint `gorm:"index" json:"usuario_id"`
 }
 
 func (c *Categoria) Validate() error {

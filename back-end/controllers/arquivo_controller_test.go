@@ -70,6 +70,7 @@ func TestFluxoCompletoArquivo(t *testing.T) {
 	categoria := models.Categoria{
 		Nome:      "Documentos",
 		Descricao: "Categoria de teste",
+		UsuarioID: user.IDUsuario,
 	}
 	if err := db.Create(&categoria).Error; err != nil {
 		t.Fatalf("Erro ao criar categoria: %v", err)

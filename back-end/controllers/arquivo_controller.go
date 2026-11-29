@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"errors"
+	"file_management_tcc/auth"
 	"file_management_tcc/database"
 	"file_management_tcc/models"
 	"file_management_tcc/utils"
@@ -34,7 +35,12 @@ func obterCaminhoArmazenamento(caminhoRelativo string) (string, error) {
 
 func AdicionarArquivo(c *gin.Context) {
 	db := database.GetDatabase()
-
+	
+	userID, ok := auth.UserIDFromContext(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Usuário não autenticado"})
+		return
+	}
 	header, err := c.FormFile("arquivo")
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
@@ -95,22 +101,10 @@ func AdicionarArquivo(c *gin.Context) {
 		c.JSON(400, gin.H{
 			"error": "Categoria não encontrada",
 		})
-		return
+		return 
 	}
-
-	userIDValue, exists := c.Get("user_id")
-	if !exists {
-		c.JSON(401, gin.H{
-			"error": "Usuário não autenticado",
-		})
-		return
-	}
-
-	userID, ok := userIDValue.(uint)
-	if !ok {
-		c.JSON(401, gin.H{
-			"error": "ID de usuário inválido",
-		})
+	if categoria.UsuarioID != userID {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Categoria não encontrada"})
 		return
 	}
 
@@ -250,6 +244,11 @@ func AdicionarArquivo(c *gin.Context) {
 }
 
 func BuscarArquivo(c *gin.Context) {
+	userID, ok := auth.UserIDFromContext(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Usuário não autenticado"})
+		return
+	}
 	id := c.Param("id")
 
 	newid, error := strconv.Atoi(id)
@@ -270,48 +269,48 @@ func BuscarArquivo(c *gin.Context) {
 		})
 		return
 	}
+	if arquivo.UsuarioID != userID {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Arquivo não encontrado"})
+		return
+	}
 
 	c.JSON(200, arquivo)
 }
 
 func BuscarTodosOsArquivos(c *gin.Context) {
-	db := database.GetDatabase()
-	var arquivos []models.Arquivo
-
-	var usuarioID uint64
-	paramUsuarioID := c.Param("usuario_id")
-
-	if paramUsuarioID != "" {
-		id, err := strconv.ParseUint(paramUsuarioID, 10, 64)
+	userID, ok := auth.UserIDFromContext(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Usuário não autenticado"})
+		return
+	}
+	if param := c.Param("usuario_id"); param != "" {
+		id, err := strconv.ParseUint(param, 10, 64)
 		if err != nil || id == 0 {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Usuário inválido"})
 			return
 		}
-		usuarioID = id
-	} else if val, exists := c.Get("user_id"); exists {
-		if uid, ok := val.(uint); ok {
-			usuarioID = uint64(uid)
-		}
-	}
-
-	query := db
-	if usuarioID > 0 {
-		query = query.Where("usuario_id = ?", usuarioID)
-	}
-
-	if err := query.Find(&arquivos).Error; err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"error": err.Error(),
-		})
+	if uint64(userID) != id {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Acesso negado"})
 		return
 	}
-
+	}
+	var arquivos []models.Arquivo
+	if err := database.GetDatabase().
+	Where("usuario_id = ?", userID).
+	Find(&arquivos).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
 	c.JSON(http.StatusOK, arquivos)
 }
 
 func DownloadArquivo(c *gin.Context) {
+	userID, ok := auth.UserIDFromContext(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Usuário não autenticado"})
+		return
+	}
 	id := c.Param("id")
-
 	newid, err := strconv.Atoi(id)
 	if err != nil || newid <= 0 {
 		c.JSON(http.StatusBadRequest, gin.H{
@@ -327,6 +326,10 @@ func DownloadArquivo(c *gin.Context) {
 		c.JSON(http.StatusNotFound, gin.H{
 			"error": "Arquivo não encontrado",
 		})
+		return
+	}
+	if arquivo.UsuarioID != userID {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Arquivo não encontrado"})
 		return
 	}
 
@@ -353,7 +356,12 @@ func DownloadArquivo(c *gin.Context) {
 }
 
 func AtualizarArquivo(c *gin.Context) {
-	db := database.GetDatabase()
+	userID, ok := auth.UserIDFromContext(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Usuário não autenticado"})
+		return
+	}
+	
 	id := c.Param("id")
 
 	newid, err := strconv.Atoi(id)
@@ -363,7 +371,7 @@ func AtualizarArquivo(c *gin.Context) {
 		})
 		return
 	}
-
+	db := database.GetDatabase()
 	var arquivo models.Arquivo
 
 	err = db.First(&arquivo, newid).Error
@@ -372,6 +380,10 @@ func AtualizarArquivo(c *gin.Context) {
 		c.JSON(404, gin.H{
 			"error": "Arquivo não encontrado",
 		})
+		return
+	}
+	if arquivo.UsuarioID != userID {
+		c.JSON(404, gin.H{"error": "Arquivo não encontrado"})
 		return
 	}
 
@@ -392,6 +404,10 @@ func AtualizarArquivo(c *gin.Context) {
 		c.JSON(404, gin.H{
 			"error": "Categoria não encontrada",
 		})
+		return
+	}
+	if categoria.UsuarioID != userID {
+		c.JSON(404, gin.H{"error": "Categoria não encontrada"})
 		return
 	}
 
@@ -420,6 +436,11 @@ func AtualizarArquivo(c *gin.Context) {
 }
 
 func DeletarArquivo(c *gin.Context) {
+	userID, ok := auth.UserIDFromContext(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Usuário não autenticado"})
+		return
+	}
 	id := c.Param("id")
 
 	newid, err := strconv.Atoi(id)
@@ -437,6 +458,10 @@ func DeletarArquivo(c *gin.Context) {
 		c.JSON(http.StatusNotFound, gin.H{
 			"error": "Arquivo não encontrado",
 		})
+		return
+	}
+	if arquivo.UsuarioID != userID{
+		c.JSON(http.StatusNotFound, gin.H{"error": "Arquivo não encontrado"})
 		return
 	}
 

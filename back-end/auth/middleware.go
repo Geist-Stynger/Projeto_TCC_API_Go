@@ -44,3 +44,12 @@ func AuthMiddleware() gin.HandlerFunc {
 		c.Next()
 	}
 }
+func UserIDFromContext(c *gin.Context) (uint, bool) {
+	valor, existe := c.Get("user_id")
+	if !existe {
+		return 0, false
+	}
+
+	id, ok := valor.(uint)
+	return id, ok && id > 0
+}

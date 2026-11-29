@@ -1,13 +1,17 @@
 package controllers
 
 import (
+	"file_management_tcc/auth"
 	"file_management_tcc/database"
 	"file_management_tcc/models"
+	"net/http"
+	"strconv"
+
 	"github.com/gin-gonic/gin"
 	"github.com/go-playground/validator/v10"
-	"file_management_tcc/auth"
 	"golang.org/x/crypto/bcrypt"
 )
+
 //O nosso CREATE de usuario
 func AdicionarUsuario(c *gin.Context) {
 	db := database.GetDatabase()
@@ -57,32 +61,56 @@ func AdicionarUsuario(c *gin.Context) {
 
 //Nosso DELETE de usuario
 func ExcluirUsuario(c *gin.Context) {
-	db := database.GetDatabase()
+	userID, ok := auth.UserIDFromContext(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Usuário não autenticado"})
+		return
+	}
+	
 	id := c.Param("id")
+	idNum, err := strconv.ParseUint(id, 10, 64)
+	if err != nil || idNum == 0 {
+		c.JSON(400, gin.H{"error": "ID inválido"})
+		return
+	}
+	if uint64(userID) != idNum {
+		c.JSON(403, gin.H{"error": "Acesso negado"})
+		return
+	}
 
-	resultado := db.Delete(&models.Usuario{}, id)
-
+	resultado := database.GetDatabase().Delete(&models.Usuario{}, idNum)
 	if resultado.Error != nil {
 		c.JSON(500, gin.H{"error": resultado.Error.Error()})
 		return
 	}
-
 	if resultado.RowsAffected == 0 {
 		c.JSON(404, gin.H{"error": "Usuário não encontrado"})
 		return
 	}
-	c.JSON(200, gin.H{
-		"message": "Usuario excluido com sucesso",
-		"id_usuario": id,
-	})
+	c.JSON(200, gin.H{"message": "Usuário excluido com sucesso", "id_usuario": id})
 }
 
  
 //Nosso Update do usuario
 func AlterarUsuario(c *gin.Context){
+	userID, ok := auth.UserIDFromContext(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Usuário não autenticado"})
+		return
+	}
+	id := c.Param("id")
+	idNum, err := strconv.ParseUint(id, 10, 64)
+	if err != nil || idNum == 0 {
+		c.JSON(400, gin.H{"error": "ID inválido"})
+		return
+	}
+	if uint64(userID) != idNum {
+		c.JSON(403, gin.H{"error": "Acesso negado"})
+		return
+	}
 	db := database.GetDatabase()
 	
-	id := c.Param("id")
+	
 
 	var dados struct {
 		Apelido string `json:"apelido"`
@@ -106,7 +134,7 @@ func AlterarUsuario(c *gin.Context){
 		return
 	}
 	alteracao := db.Model(&models.Usuario{}). 
-	Where("id_usuario = ?", id).
+	Where("id_usuario = ?", idNum).
 	Updates(map[string]interface{}{
 		"apelido": dados.Apelido,
 		"email":   dados.Email,
@@ -128,12 +156,27 @@ func AlterarUsuario(c *gin.Context){
 
 //O READ do usuario
 func BuscarUsuario(c *gin.Context) {
+	userID, ok := auth.UserIDFromContext(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Usuário não autenticado"})
+		return
+	}
 	db := database.GetDatabase()
 	var usuario models.Usuario
 
 	id := c.Param("id")
 
-	achado := db.First(&usuario, "id_usuario = ?", id)
+	idNum, err := strconv.ParseUint(id, 10, 64)
+	if err != nil || idNum == 0 {
+		c.JSON(400, gin.H{"error": "ID inválido"})
+		return 
+	}
+	if uint64(userID) != idNum {
+		c.JSON(403, gin.H{"error": "Acesso negado"})
+		return
+	}
+
+	achado := db.First(&usuario, "id_usuario = ?", idNum)
 
 	if achado.Error != nil {
 		c.JSON(404, gin.H{

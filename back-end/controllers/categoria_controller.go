@@ -1,15 +1,20 @@
 package controllers
 
 import (
+	"file_management_tcc/auth"
 	"file_management_tcc/database"
 	"file_management_tcc/models"
 	"file_management_tcc/utils"
 	"github.com/gin-gonic/gin"
-	"gorm.io/gorm"
 	"strconv"
 )
 
 func CriarCategoria(c *gin.Context) {
+	userID, ok := auth.UserIDFromContext(c)
+	if !ok {
+		c.JSON(401, gin.H{"error": "Usuário não autenticado"})
+		return
+	}
 	db := database.GetDatabase()
 	var categoria models.Categoria
 
@@ -27,6 +32,7 @@ func CriarCategoria(c *gin.Context) {
 		return
 	}
 
+	categoria.UsuarioID = userID
 	if err := db.Create(&categoria).Error; err != nil {
 		c.JSON(400, gin.H{
 			"error": err.Error(),
@@ -39,34 +45,40 @@ func CriarCategoria(c *gin.Context) {
 }
 
 func BuscarCategoria(c *gin.Context) {
+	userID, ok := auth.UserIDFromContext(c)
+	if !ok {
+		c.JSON(401, gin.H{"error": "Usuário não autenticado"})
+		return
+	}
+
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil || id <= 0 {
 		c.JSON(400, gin.H{"error": "ID inválido"})
 		return
 	}
-	var categoria models.Categoria
 
-	if err := database.GetDatabase().First(&categoria, id).Error; err != nil {
-		if err == gorm.ErrRecordNotFound {
-			c.JSON(404, gin.H{
-				"error": "Categoria não encontrada",
-			})
-			return
-		}
-
-		c.JSON(500, gin.H{
-			"error": err.Error(),
-		})
+	var categorias models.Categoria
+	if err := database.GetDatabase().
+	Where("id = ? AND usuario_id = ?", id, userID).
+	First(&categorias).Error; err != nil {
+		c.JSON(404, gin.H{"error": "Categoria não encontrada"})
 		return
 	}
-	c.JSON(200, categoria)
+	c.JSON(200, categorias)
 }
 
 func BuscarTodasAsCategorias(c *gin.Context) {
+	userID, ok := auth.UserIDFromContext(c)
+	if !ok {
+		c.JSON(401, gin.H{"error": "Usuário não autenticado"})
+		return
+	}
 
 	var categorias []models.Categoria
 
-	if err := database.GetDatabase().Find(&categorias).Error; err != nil {
+	if err := database.GetDatabase().
+	Where("usuario_id = ?", userID).
+	Find(&categorias).Error; err != nil {
 		c.JSON(500, gin.H{
 			"error": err.Error(),
 		})
@@ -76,6 +88,11 @@ func BuscarTodasAsCategorias(c *gin.Context) {
 }
 
 func AtualizarCategoria(c *gin.Context) {
+	userID, ok := auth.UserIDFromContext(c)
+	if !ok {
+		c.JSON(401, gin.H{"error": "Usuário não autenticado"})
+		return
+	}
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil || id <= 0 {
 		c.JSON(400, gin.H{"error": "ID inválido"})
@@ -95,7 +112,7 @@ func AtualizarCategoria(c *gin.Context) {
 	db := database.GetDatabase()
 
 	alteracao := db.Model(&models.Categoria{}).
-		Where("id = ?", id).
+		Where("id = ? AND usuario_id = ?", id, userID).
 		Updates(map[string]interface{}{
 			"nome":      dados.Nome,
 			"descricao": dados.Descricao,
@@ -113,14 +130,21 @@ func AtualizarCategoria(c *gin.Context) {
 }
 
 func DeletarCategoria(c *gin.Context) {
+	userID, ok := auth.UserIDFromContext(c)
+	if !ok {
+		c.JSON(401, gin.H{"error": "Usuário não autenticado"})
+		return
+	}
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil || id <= 0 {
 		c.JSON(400, gin.H{"error": "ID inválido"})
 		return
 	}
 
-	db := database.GetDatabase()
-	resultado := db.Delete(&models.Categoria{}, id)
+	
+	resultado := database.GetDatabase(). 
+	Where("id = ? AND usuario_id = ?", id, userID).
+	Delete(&models.Categoria{})
 
 	if resultado.Error != nil {
 		c.JSON(500, gin.H{"error": resultado.Error.Error()})
