@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -489,4 +490,43 @@ func DeletarArquivo(c *gin.Context) {
 	})
 
 	c.Status(http.StatusNoContent)
+}
+
+func ObterEspacoArmazenamento(c *gin.Context) {
+	if _, ok := auth.UserIDFromContext(c); !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Usuário não autenticado"})
+		return
+	}
+
+	storageRoot := filepath.Join("files", "storage")
+	if err := os.MkdirAll(storageRoot, 0755); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Erro ao acessar armazenamento",
+		})
+		return
+	}
+
+	var stat syscall.Statfs_t
+	if err := syscall.Statfs(storageRoot, &stat); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "Erro ao consultar espaço em disco: " + err.Error(),
+		})
+		return
+	}
+
+	blockSize := uint64(stat.Bsize)
+	totalBytes := stat.Blocks * blockSize
+	disponivelBytes := stat.Bavail * blockSize
+	livreTotalBytes := stat.Bfree * blockSize
+
+	var utilizadoBytes uint64
+	if totalBytes > livreTotalBytes {
+		utilizadoBytes = totalBytes - livreTotalBytes
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"disponivel_bytes": disponivelBytes,
+		"total_bytes":      totalBytes,
+		"utilizado_bytes":  utilizadoBytes,
+	})
 }
