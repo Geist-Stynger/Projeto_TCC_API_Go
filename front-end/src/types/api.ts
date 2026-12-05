@@ -15,17 +15,6 @@ export interface LoginResponse {
   usuario: Usuario;
 }
 
-export interface RegisterPayload {
-  apelido: string;
-  email: string;
-  senha: string;
-}
-
-export interface RegisterResponse {
-  message: string;
-  data: Usuario;
-}
-
 export interface UpdateUsuarioPayload {
   apelido: string;
   email: string;
@@ -65,6 +54,12 @@ export interface UploadArquivoPayload {
 export interface UpdateArquivoPayload {
   descricao: string;
   categoria_id: number;
+}
+
+export interface StorageInfo {
+  disponivel_bytes: number;
+  total_bytes?: number;
+  utilizado_bytes?: number;
 }
 
 export interface LogEntry {

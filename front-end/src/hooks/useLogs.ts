@@ -1,9 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { logsApi } from '@/api/logs.api';
 
-export function useLogs(userId?: number) {
+export function useLogs() {
   return useQuery({
-    queryKey: userId ? ['logs', 'user', userId] : ['logs', 'all'],
-    queryFn: () => (userId ? logsApi.listByUser(userId) : logsApi.listAll()),
+    queryKey: ['logs', 'all'],
+    queryFn: logsApi.listAll,
   });
 }

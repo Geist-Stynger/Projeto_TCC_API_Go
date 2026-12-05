@@ -2,53 +2,55 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Modo Claro — Pergaminho & Uniforme Índigo */
 :root {
-  --color-primary: #15803d;
-  --color-primary-hover: #166534;
+  --color-primary: #2b4499;
+  --color-primary-hover: #21367d;
   --color-on-primary: #ffffff;
-  --color-accent: #d97706;
-  --color-background: #fafafa;
-  --color-surface: #ffffff;
-  --color-surface-subtle: #f4f4f5;
-  --color-foreground: #09090b;
-  --color-muted: #e4e4e7;
-  --color-muted-foreground: #52525b;
-  --color-border: #e4e4e7;
-  --color-destructive: #dc2626;
-  --color-destructive-hover: #b91c1c;
+  --color-accent: #b91c1c;
+  --color-background: #f5f2eb;
+  --color-surface: #fdfcf9;
+  --color-surface-subtle: #ece8dc;
+  --color-foreground: #141722;
+  --color-muted: #e1dccd;
+  --color-muted-foreground: #596075;
+  --color-border: #dcd6c8;
+  --color-destructive: #b91c1c;
+  --color-destructive-hover: #991b1b;
   --color-on-destructive: #ffffff;
-  --color-success: #16a34a;
-  --color-warning: #d97706;
-  --color-ring: #15803d;
-  --font-sans: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-ring: #2b4499;
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+/* Modo Escuro — Domínio / Energia Amaldiçoada */
 .dark {
-  --color-primary: #22c55e;
-  --color-primary-hover: #4ade80;
-  --color-on-primary: #000000;
-  --color-accent: #f59e0b;
-  --color-background: #000000;
-  --color-surface: #0a0a0a;
-  --color-surface-subtle: #141414;
-  --color-foreground: #f4f4f5;
-  --color-muted: #1c1c1e;
-  --color-muted-foreground: #a1a1aa;
-  --color-border: #262626;
-  --color-destructive: #ef4444;
+  --color-primary: #4f8bff;
+  --color-primary-hover: #3b77f0;
+  --color-on-primary: #060913;
+  --color-accent: #e5484d;
+  --color-background: #090b12;
+  --color-surface: #101420;
+  --color-surface-subtle: #171c2d;
+  --color-foreground: #eef1f7;
+  --color-muted: #1e2438;
+  --color-muted-foreground: #8f98b2;
+  --color-border: #232a40;
+  --color-destructive: #e5484d;
   --color-destructive-hover: #dc2626;
   --color-on-destructive: #ffffff;
-  --color-success: #22c55e;
+  --color-success: #34d399;
   --color-warning: #f59e0b;
-  --color-ring: #22c55e;
+  --color-ring: #4f8bff;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     color-scheme: light;
-    letter-spacing: -0.015em;
+    -webkit-font-smoothing: antialiased;
   }
 
   html.dark {
@@ -78,6 +80,18 @@
     outline: 2px solid var(--color-ring);
     outline-offset: 2px;
   }
+}
+
+/* Textura geométrica sutil inspirada em shoji e selos Jujutsu */
+.jjk-backdrop {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--color-border) 42%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-border) 42%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.jjk-seal-top {
+  border-top: 2px solid var(--color-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

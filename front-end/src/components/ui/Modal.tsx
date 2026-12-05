@@ -50,7 +50,7 @@ export function Modal({ open, onClose, title, description, children, size = 'md'
       />
       <div
         className={cn(
-          'relative z-10 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-xl max-h-[90vh] flex flex-col',
+          'jjk-seal-top relative z-10 w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-xl max-h-[90vh] flex flex-col',
           sizeClasses[size],
         )}
       >

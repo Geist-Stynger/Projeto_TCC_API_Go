@@ -7,12 +7,13 @@ services:
     image: vaultlocal-backend:latest
     container_name: vaultlocal-backend
     restart: unless-stopped
+    env_file:
+      - ./back-end/.env
     environment:
       PORT: 8080
       GIN_MODE: ${GIN_MODE:-release}
-      JWT_SECRET: ${JWT_SECRET:-tcc-go-jwt-secret}
     ports:
-      - "${BACKEND_PORT:-8080}:8080"
+      - "${BACKEND_PORT:-8081}:8080"
     volumes:
       - ${BACKEND_DATA_DIR:-./back-end/files}:/app/files
     networks:

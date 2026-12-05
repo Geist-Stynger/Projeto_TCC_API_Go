@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { HardDrives, SignIn } from '@phosphor-icons/react';
+import { SignIn } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { getApiErrorMessage } from '@/api/client';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { JjkCrest } from '@/components/ui/JjkCrest';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 const loginSchema = z.object({
@@ -48,20 +49,23 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--color-background)] text-[var(--color-foreground)]">
+    <div className="jjk-backdrop min-h-screen flex flex-col bg-[var(--color-background)] text-[var(--color-foreground)]">
       <div className="flex justify-end p-4">
         <ThemeToggle />
       </div>
 
       <div className="flex flex-1 items-center justify-center px-4 pb-12">
-        <div className="w-full max-w-md rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8 shadow-sm">
+        <div className="jjk-seal-top w-full max-w-md rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 sm:p-8 shadow-sm">
           <div className="mb-6 flex flex-col items-center text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--color-primary)] text-[var(--color-on-primary)]">
-              <HardDrives size={24} weight="fill" aria-hidden="true" />
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-primary)]">
+              <JjkCrest size={26} />
             </div>
-            <h1 className="text-xl font-bold tracking-tight">Entrar no VaultLocal</h1>
+            <span className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--color-accent)]">
+              領域 // ACESSO PRIVADO
+            </span>
+            <h1 className="text-xl font-bold tracking-tight">Entrar no MPS</h1>
             <p className="mt-1 text-sm text-[var(--color-muted-foreground)]">
-              Acesse seu repositório interno de arquivos
+              My Personal Server
             </p>
           </div>
 
@@ -96,16 +100,6 @@ export function LoginPage() {
               Entrar
             </Button>
           </form>
-
-          <p className="mt-6 text-center text-sm text-[var(--color-muted-foreground)]">
-            Ainda não tem conta?{' '}
-            <Link
-              to="/cadastro"
-              className="font-semibold text-[var(--color-primary)] hover:underline"
-            >
-              Criar conta
-            </Link>
-          </p>
         </div>
       </div>
     </div>

@@ -1,16 +1,14 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { FloppyDisk, Trash, UserCircle, Warning } from '@phosphor-icons/react';
+import { FloppyDisk, UserCircle } from '@phosphor-icons/react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { usuariosApi } from '@/api/usuarios.api';
 import { getApiErrorMessage } from '@/api/client';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { ConfirmDialog } from '@/components/ui/EmptyState';
 
 const perfilSchema = z.object({
   apelido: z.string().trim().min(2, 'O apelido deve ter pelo menos 2 caracteres'),
@@ -20,10 +18,7 @@ const perfilSchema = z.object({
 type PerfilFormValues = z.infer<typeof perfilSchema>;
 
 export function PerfilPage() {
-  const { user, updateLocalUser, logout } = useAuth();
-  const navigate = useNavigate();
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  const { user, updateLocalUser } = useAuth();
 
   const {
     register,
@@ -64,21 +59,6 @@ export function PerfilPage() {
     }
   };
 
-  const handleDeleteAccount = async () => {
-    if (!user) return;
-    setDeleting(true);
-    try {
-      await usuariosApi.delete(user.id_usuario);
-      toast.success('Conta excluída com sucesso.');
-      logout();
-      navigate('/login', { replace: true });
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Erro ao excluir a conta.'));
-    } finally {
-      setDeleting(false);
-    }
-  };
-
   return (
     <div className="max-w-2xl space-y-6">
       <div>
@@ -88,15 +68,20 @@ export function PerfilPage() {
         </p>
       </div>
 
-      <section className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+      <section className="jjk-seal-top rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
         <div className="mb-5 flex items-center gap-3.5">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
             <UserCircle size={28} weight="duotone" aria-hidden="true" />
           </div>
           <div>
-            <p className="text-base font-semibold text-[var(--color-foreground)]">
-              {user?.apelido}
-            </p>
+            <div className="flex items-center gap-2">
+              <p className="text-base font-semibold text-[var(--color-foreground)]">
+                {user?.apelido}
+              </p>
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--color-accent)]">
+                // PRINCIPAL
+              </span>
+            </div>
             <p className="font-mono text-xs text-[var(--color-muted-foreground)]">
               ID #{user?.id_usuario} • {user?.email}
             </p>
@@ -124,44 +109,6 @@ export function PerfilPage() {
           </div>
         </form>
       </section>
-
-      <section className="rounded-xl border border-[var(--color-destructive)]/30 bg-[var(--color-surface)] p-6">
-        <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--color-destructive)]/10 text-[var(--color-destructive)]">
-            <Warning size={20} weight="duotone" aria-hidden="true" />
-          </div>
-          <div className="flex-1">
-            <h2 className="text-sm font-semibold text-[var(--color-destructive)]">
-              Zona de Perigo
-            </h2>
-            <p className="mt-1 text-xs text-[var(--color-muted-foreground)]">
-              Ao excluir sua conta, seu usuário será removido permanentemente do banco de dados e
-              você perderá o acesso autenticado.
-            </p>
-            <div className="mt-4">
-              <Button
-                type="button"
-                variant="destructive"
-                size="sm"
-                onClick={() => setDeleteDialogOpen(true)}
-              >
-                <Trash size={15} aria-hidden="true" />
-                Excluir minha conta
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <ConfirmDialog
-        open={deleteDialogOpen}
-        onClose={() => setDeleteDialogOpen(false)}
-        onConfirm={handleDeleteAccount}
-        title="Excluir conta permanentemente"
-        description={`Tem certeza que deseja excluir o usuário "${user?.apelido}" (${user?.email})? Essa ação não pode ser desfeita.`}
-        confirmLabel="Sim, excluir conta"
-        loading={deleting}
-      />
     </div>
   );
 }

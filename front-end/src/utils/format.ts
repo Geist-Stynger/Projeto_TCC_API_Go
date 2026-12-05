@@ -1,3 +1,5 @@
+import type { StorageInfo } from '@/types/api';
+
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
   const units = ['B', 'KB', 'MB', 'GB', 'TB'];
@@ -23,6 +25,42 @@ export function getFileExtension(filename: string): string {
   const parts = filename.split('.');
   if (parts.length < 2) return '';
   return parts[parts.length - 1].toLowerCase();
+}
+
+const FILE_TYPE_LABELS: Record<string, string> = {
+  pdf: 'Documento PDF',
+  txt: 'Documento de Texto',
+  md: 'Arquivo Markdown',
+  doc: 'Documento Word',
+  docx: 'Documento Word',
+  csv: 'Planilha CSV',
+  xls: 'Planilha Excel',
+  xlsx: 'Planilha Excel',
+  png: 'Imagem PNG',
+  jpg: 'Imagem JPEG',
+  jpeg: 'Imagem JPEG',
+  gif: 'Imagem GIF',
+  webp: 'Imagem WebP',
+  svg: 'Imagem SVG',
+  zip: 'Arquivo Compactado ZIP',
+  rar: 'Arquivo Compactado RAR',
+  gz: 'Arquivo Compactado GZ',
+  tar: 'Arquivo TAR',
+  mp4: 'Vídeo MP4',
+  mp3: 'Áudio MP3',
+  json: 'Arquivo JSON',
+  go: 'Código Go',
+  ts: 'Código TypeScript',
+  tsx: 'Código React TSX',
+  js: 'Código JavaScript',
+  html: 'Página HTML',
+  css: 'Folha de Estilo CSS',
+};
+
+export function getFileTypeLabel(filename: string): string {
+  const ext = getFileExtension(filename);
+  if (!ext) return 'Arquivo';
+  return FILE_TYPE_LABELS[ext] ?? `Arquivo ${ext.toUpperCase()}`;
 }
 
 export type PreviewKind = 'image' | 'pdf' | 'text' | 'unsupported';
@@ -51,4 +89,17 @@ export function normalizeFolderPath(raw: string): string {
     .replace(/\\/g, '/')
     .replace(/^\/+|\/+$/g, '')
     .replace(/\/{2,}/g, '/');
+}
+
+/**
+ * Calcula o percentual de uso de disco do dispositivo servidor a partir de StorageInfo.
+ */
+export function getStorageUsedPercentage(storageInfo: StorageInfo | null | undefined): number | null {
+  const total = storageInfo?.total_bytes;
+  const available = storageInfo?.disponivel_bytes;
+  if (!total || total <= 0 || available === undefined) {
+    return null;
+  }
+  const usedOnDevice = storageInfo?.utilizado_bytes ?? Math.max(0, total - available);
+  return Math.min(100, Math.max(0, Math.round((usedOnDevice / total) * 100)));
 }

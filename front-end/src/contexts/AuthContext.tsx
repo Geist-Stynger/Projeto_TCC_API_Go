@@ -9,14 +9,13 @@ import {
 } from 'react';
 import { authApi } from '@/api/auth.api';
 import { TOKEN_STORAGE_KEY, USER_STORAGE_KEY } from '@/api/client';
-import type { LoginPayload, RegisterPayload, Usuario } from '@/types/api';
+import type { LoginPayload, Usuario } from '@/types/api';
 
 interface AuthContextValue {
   user: Usuario | null;
   token: string | null;
   isAuthenticated: boolean;
   login: (payload: LoginPayload) => Promise<void>;
-  register: (payload: RegisterPayload) => Promise<void>;
   logout: () => void;
   updateLocalUser: (next: Usuario) => void;
 }
@@ -58,10 +57,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(response.usuario);
   }, []);
 
-  const register = useCallback(async (payload: RegisterPayload) => {
-    await authApi.register(payload);
-  }, []);
-
   const updateLocalUser = useCallback((next: Usuario) => {
     localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(next));
     setUser(next);
@@ -73,11 +68,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       token,
       isAuthenticated: Boolean(token && user),
       login,
-      register,
       logout,
       updateLocalUser,
     }),
-    [user, token, login, register, logout, updateLocalUser],
+    [user, token, login, logout, updateLocalUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

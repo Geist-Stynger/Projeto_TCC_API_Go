@@ -11,11 +11,4 @@ export const usuariosApi = {
     const { data } = await apiClient.put<{ message: string }>(`/usuarios/update/${id}`, payload);
     return data;
   },
-
-  async delete(id: number): Promise<{ message: string; id_usuario: string }> {
-    const { data } = await apiClient.delete<{ message: string; id_usuario: string }>(
-      `/usuarios/delete/${id}`,
-    );
-    return data;
-  },
 };

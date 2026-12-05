@@ -11,6 +11,14 @@ export function useArquivos() {
   });
 }
 
+export function useStorageInfo() {
+  return useQuery({
+    queryKey: [...ARQUIVOS_QUERY_KEY, 'espaco'],
+    queryFn: arquivosApi.getStorageInfo,
+    retry: false,
+  });
+}
+
 export function useUploadArquivo() {
   const queryClient = useQueryClient();
   return useMutation({

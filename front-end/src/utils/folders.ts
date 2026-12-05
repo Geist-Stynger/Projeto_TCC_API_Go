@@ -11,14 +11,35 @@ export function getParentFolder(caminho: string): string {
   return normalized.slice(0, lastSlash);
 }
 
+export interface FolderItem {
+  name: string;
+  fullPath: string;
+  fileCount: number;
+}
+
+export interface FolderTreeNode {
+  name: string;
+  fullPath: string;
+  fileCount: number;
+  children: FolderTreeNode[];
+}
+
+function normalizeFolder(raw: string): string {
+  return raw.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+}
+
 /**
  * Returns the immediate child folders and files inside `currentFolder`.
  */
-export function getFolderContents(arquivos: Arquivo[], currentFolder: string): {
-  subfolders: { name: string; fullPath: string; fileCount: number }[];
+export function getFolderContents(
+  arquivos: Arquivo[],
+  currentFolder: string,
+  extraFolders: string[] = [],
+): {
+  subfolders: FolderItem[];
   files: Arquivo[];
 } {
-  const normalizedCurrent = currentFolder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+  const normalizedCurrent = normalizeFolder(currentFolder);
   const prefix = normalizedCurrent ? `${normalizedCurrent}/` : '';
 
   const folderCounts = new Map<string, number>();
@@ -42,6 +63,21 @@ export function getFolderContents(arquivos: Arquivo[], currentFolder: string): {
     }
   }
 
+  for (const folder of extraFolders) {
+    const normalizedExtra = normalizeFolder(folder);
+    if (!normalizedExtra) continue;
+    if (prefix === '' || normalizedExtra.startsWith(prefix)) {
+      const remainder = prefix ? normalizedExtra.slice(prefix.length) : normalizedExtra;
+      const nextSegment = remainder.split('/')[0];
+      if (nextSegment) {
+        const childFullPath = normalizedCurrent ? `${normalizedCurrent}/${nextSegment}` : nextSegment;
+        if (!folderCounts.has(childFullPath)) {
+          folderCounts.set(childFullPath, 0);
+        }
+      }
+    }
+  }
+
   const subfolders = Array.from(folderCounts.entries())
     .map(([fullPath, fileCount]) => ({
       name: fullPath.split('/').pop() ?? fullPath,
@@ -51,6 +87,74 @@ export function getFolderContents(arquivos: Arquivo[], currentFolder: string): {
     .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
 
   return { subfolders, files };
+}
+
+/**
+ * Builds a hierarchical folder tree from all stored files and optional virtual folders.
+ */
+export function buildFolderTree(
+  arquivos: Arquivo[],
+  extraFolders: string[] = [],
+): FolderTreeNode[] {
+  const counts = new Map<string, number>();
+
+  const ensureAncestors = (folderPath: string, incrementLeaf: boolean) => {
+    const normalized = normalizeFolder(folderPath);
+    if (!normalized) return;
+    const parts = normalized.split('/');
+    for (let i = 0; i < parts.length; i++) {
+      const current = parts.slice(0, i + 1).join('/');
+      if (!counts.has(current)) {
+        counts.set(current, 0);
+      }
+      if (incrementLeaf) {
+        counts.set(current, (counts.get(current) ?? 0) + 1);
+      }
+    }
+  };
+
+  for (const arquivo of arquivos) {
+    ensureAncestors(getParentFolder(arquivo.caminho), true);
+  }
+  for (const extra of extraFolders) {
+    ensureAncestors(extra, false);
+  }
+
+  const nodeMap = new Map<string, FolderTreeNode>();
+  const roots: FolderTreeNode[] = [];
+
+  const sortedPaths = Array.from(counts.keys()).sort((a, b) => {
+    const depthDiff = a.split('/').length - b.split('/').length;
+    return depthDiff !== 0 ? depthDiff : a.localeCompare(b, 'pt-BR');
+  });
+
+  for (const fullPath of sortedPaths) {
+    const name = fullPath.split('/').pop() ?? fullPath;
+    const node: FolderTreeNode = {
+      name,
+      fullPath,
+      fileCount: counts.get(fullPath) ?? 0,
+      children: [],
+    };
+    nodeMap.set(fullPath, node);
+
+    const parentPath = getParentFolder(fullPath);
+    if (parentPath && nodeMap.has(parentPath)) {
+      nodeMap.get(parentPath)!.children.push(node);
+    } else {
+      roots.push(node);
+    }
+  }
+
+  const sortRecursive = (nodes: FolderTreeNode[]) => {
+    nodes.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    for (const node of nodes) {
+      sortRecursive(node.children);
+    }
+  };
+  sortRecursive(roots);
+
+  return roots;
 }
 
 /**

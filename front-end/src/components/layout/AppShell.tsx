@@ -3,7 +3,6 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   ClockCounterClockwise,
   FolderSimple,
-  HardDrives,
   List,
   SignOut,
   SquaresFour,
@@ -15,6 +14,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/utils/cn';
 import { Button } from '@/components/ui/Button';
+import { JjkCrest } from '@/components/ui/JjkCrest';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 const navItems = [
@@ -45,10 +45,10 @@ export function AppShell() {
           onClick={onClickItem}
           className={({ isActive }) =>
             cn(
-              'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+              'flex items-center gap-3 rounded-lg border-l-2 px-3 py-2.5 text-sm font-medium transition-colors',
               isActive
-                ? 'bg-[var(--color-primary)]/10 text-[var(--color-primary)]'
-                : 'text-[var(--color-muted-foreground)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-foreground)]',
+                ? 'border-[var(--color-accent)] bg-[var(--color-primary)]/10 text-[var(--color-foreground)]'
+                : 'border-transparent text-[var(--color-muted-foreground)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-foreground)]',
             )
           }
         >
@@ -64,15 +64,20 @@ export function AppShell() {
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-[var(--color-border)] bg-[var(--color-surface)]">
         <div className="flex h-16 items-center gap-2.5 border-b border-[var(--color-border)] px-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-primary)] text-[var(--color-on-primary)]">
-            <HardDrives size={20} weight="fill" aria-hidden="true" />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-primary)]">
+            <JjkCrest size={21} />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-bold tracking-tight text-[var(--color-foreground)] truncate">
-              VaultLocal
-            </p>
+            <div className="flex items-center gap-1.5">
+              <p className="text-sm font-bold tracking-tight text-[var(--color-foreground)] truncate">
+                MPS
+              </p>
+              <span className="font-mono text-[9px] uppercase tracking-widest text-[var(--color-accent)]">
+                呪術
+              </span>
+            </div>
             <p className="text-[11px] text-[var(--color-muted-foreground)] truncate">
-              Gestão Interna de Arquivos
+              My Personal Server
             </p>
           </div>
         </div>
@@ -118,10 +123,17 @@ export function AppShell() {
           <div className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-[var(--color-border)] bg-[var(--color-surface)] shadow-xl">
             <div className="flex h-16 items-center justify-between border-b border-[var(--color-border)] px-4">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--color-primary)] text-[var(--color-on-primary)]">
-                  <HardDrives size={18} weight="fill" aria-hidden="true" />
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-primary)]">
+                  <JjkCrest size={19} />
                 </div>
-                <span className="text-sm font-bold text-[var(--color-foreground)]">VaultLocal</span>
+                <div className="min-w-0">
+                  <p className="text-sm font-bold tracking-tight text-[var(--color-foreground)] truncate">
+                    MPS
+                  </p>
+                  <p className="text-[11px] text-[var(--color-muted-foreground)] truncate">
+                    My Personal Server
+                  </p>
+                </div>
               </div>
               <Button
                 type="button"
@@ -165,9 +177,14 @@ export function AppShell() {
             >
               <List size={18} aria-hidden="true" />
             </Button>
-            <span className="text-sm font-semibold text-[var(--color-foreground)] lg:hidden">
-              VaultLocal
-            </span>
+            <div className="lg:hidden min-w-0">
+              <p className="text-sm font-bold leading-tight text-[var(--color-foreground)] truncate">
+                MPS
+              </p>
+              <p className="text-[10px] leading-tight text-[var(--color-muted-foreground)] truncate">
+                My Personal Server
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-2.5">

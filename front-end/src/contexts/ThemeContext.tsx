@@ -8,7 +8,7 @@ interface ThemeContextValue {
   setTheme: (theme: Theme) => void;
 }
 
-const THEME_STORAGE_KEY = 'vaultlocal_theme';
+const THEME_STORAGE_KEY = 'mps_theme';
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 

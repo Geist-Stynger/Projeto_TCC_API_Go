@@ -6,9 +6,4 @@ export const logsApi = {
     const { data } = await apiClient.get<LogEntry[]>('/logs/read_all');
     return Array.isArray(data) ? data : [];
   },
-
-  async listByUser(userId: number): Promise<LogEntry[]> {
-    const { data } = await apiClient.get<LogEntry[]>(`/logs/read_all/${userId}`);
-    return Array.isArray(data) ? data : [];
-  },
 };

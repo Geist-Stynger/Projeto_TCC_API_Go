@@ -124,7 +124,7 @@ export function CategoriasPage() {
             return (
               <div
                 key={cat.id}
-                className="flex flex-col justify-between rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-colors hover:border-[var(--color-primary)]/40"
+                className="jjk-seal-top flex flex-col justify-between rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 transition-colors hover:border-[var(--color-primary)]/50"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">

@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { ClockCounterClockwise, MagnifyingGlass } from '@phosphor-icons/react';
-import { useAuth } from '@/contexts/AuthContext';
 import { useLogs } from '@/hooks/useLogs';
 import { formatDateTime } from '@/utils/format';
 import { Badge } from '@/components/ui/Badge';
@@ -15,12 +14,10 @@ function getActionVariant(action: string): 'success' | 'destructive' | 'primary'
 }
 
 export function LogsPage() {
-  const { user } = useAuth();
-  const [scope, setScope] = useState<'all' | 'mine'>('all');
   const [actionFilter, setActionFilter] = useState<string>('all');
   const [search, setSearch] = useState('');
 
-  const { data: logs = [], isLoading } = useLogs(scope === 'mine' ? user?.id_usuario : undefined);
+  const { data: logs = [], isLoading } = useLogs();
 
   const uniqueActions = useMemo(() => {
     const set = new Set<string>();
@@ -88,33 +85,6 @@ export function LogsPage() {
             ))}
           </select>
         </div>
-
-        <div className="inline-flex rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-1 self-start">
-          <button
-            type="button"
-            onClick={() => setScope('all')}
-            aria-pressed={scope === 'all'}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-              scope === 'all'
-                ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)]'
-                : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]'
-            }`}
-          >
-            Todos os logs
-          </button>
-          <button
-            type="button"
-            onClick={() => setScope('mine')}
-            aria-pressed={scope === 'mine'}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-              scope === 'mine'
-                ? 'bg-[var(--color-primary)] text-[var(--color-on-primary)]'
-                : 'text-[var(--color-muted-foreground)] hover:text-[var(--color-foreground)]'
-            }`}
-          >
-            Meus logs
-          </button>
-        </div>
       </div>
 
       {isLoading ? (
@@ -133,7 +103,7 @@ export function LogsPage() {
           description="Não há registros correspondentes aos filtros aplicados."
         />
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
+        <div className="jjk-seal-top overflow-x-auto rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)]/60 text-xs uppercase tracking-wider text-[var(--color-muted-foreground)]">
               <tr>

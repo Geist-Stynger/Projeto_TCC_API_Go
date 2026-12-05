@@ -1,9 +1,13 @@
+import axios from 'axios';
 import { apiClient } from './client';
 import type {
   Arquivo,
+  StorageInfo,
   UpdateArquivoPayload,
   UploadArquivoPayload,
 } from '@/types/api';
+
+type StorageInfoResponse = StorageInfo | { data: StorageInfo };
 
 export const arquivosApi = {
   async listAll(): Promise<Arquivo[]> {
@@ -61,5 +65,20 @@ export const arquivosApi = {
       timeout: 0,
     });
     return data;
+  },
+
+  async getStorageInfo(): Promise<StorageInfo | null> {
+    try {
+      const { data } = await apiClient.get<StorageInfoResponse>('/arquivos/espaco');
+      if (data && typeof data === 'object' && 'data' in data && data.data) {
+        return data.data;
+      }
+      return data as StorageInfo;
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        return null;
+      }
+      throw error;
+    }
   },
 };

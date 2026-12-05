@@ -6,7 +6,6 @@ import { AuthProvider } from '@/contexts/AuthContext';
 import { ProtectedRoute } from '@/components/layout/ProtectedRoute';
 import { AppShell } from '@/components/layout/AppShell';
 import { LoginPage } from '@/pages/LoginPage';
-import { RegisterPage } from '@/pages/RegisterPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { ArquivosPage } from '@/pages/ArquivosPage';
 import { CategoriasPage } from '@/pages/CategoriasPage';
@@ -36,7 +35,6 @@ export function App() {
           <BrowserRouter>
             <Routes>
               <Route path="/login" element={<LoginPage />} />
-              <Route path="/cadastro" element={<RegisterPage />} />
 
               <Route element={<ProtectedRoute />}>
                 <Route element={<AppShell />}>

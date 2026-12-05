@@ -1,11 +1,11 @@
 import axios, { AxiosError } from 'axios';
 import type { ApiErrorResponse } from '@/types/api';
 
-const TOKEN_STORAGE_KEY = 'vaultlocal_token';
-const USER_STORAGE_KEY = 'vaultlocal_user';
+const TOKEN_STORAGE_KEY = 'mps_token';
+const USER_STORAGE_KEY = 'mps_user';
 
 export const API_BASE_URL =
-  import.meta.env.VITE_API_URL?.replace(/\/+$/, '') || 'http://localhost:8080/api/v1';
+  import.meta.env.VITE_API_URL?.replace(/\/+$/, '') || '/api/v1';
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -24,9 +24,7 @@ apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError<ApiErrorResponse>) => {
     const status = error.response?.status;
-    const isAuthRoute =
-      error.config?.url?.includes('/usuarios/login') ||
-      error.config?.url?.includes('/usuarios/create');
+    const isAuthRoute = error.config?.url?.includes('/usuarios/login');
 
     if (status === 401 && !isAuthRoute) {
       localStorage.removeItem(TOKEN_STORAGE_KEY);

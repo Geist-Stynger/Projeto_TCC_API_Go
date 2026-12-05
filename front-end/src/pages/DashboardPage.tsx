@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -8,12 +8,13 @@ import {
   FolderSimple,
   Tag,
   UploadSimple,
+  type Icon as PhosphorIcon,
 } from '@phosphor-icons/react';
 import { useAuth } from '@/contexts/AuthContext';
-import { useArquivos } from '@/hooks/useArquivos';
+import { useArquivos, useStorageInfo } from '@/hooks/useArquivos';
 import { useCategorias } from '@/hooks/useCategorias';
 import { useLogs } from '@/hooks/useLogs';
-import { formatBytes, formatDateTime } from '@/utils/format';
+import { formatBytes, formatDateTime, getStorageUsedPercentage } from '@/utils/format';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 
@@ -28,12 +29,20 @@ function getActionBadgeVariant(action: string): 'success' | 'destructive' | 'pri
 export function DashboardPage() {
   const { user } = useAuth();
   const { data: arquivos = [], isLoading: loadingFiles } = useArquivos();
+  const { data: storageInfo, isLoading: loadingStorage } = useStorageInfo();
   const { data: categorias = [], isLoading: loadingCats } = useCategorias();
   const { data: logs = [], isLoading: loadingLogs } = useLogs();
 
   const totalBytes = useMemo(
     () => arquivos.reduce((acc, item) => acc + (item.tamanho || 0), 0),
     [arquivos],
+  );
+
+  const availableBytes = storageInfo?.disponivel_bytes;
+  const totalDeviceBytes = storageInfo?.total_bytes;
+  const deviceUsedPercentage = useMemo(
+    () => getStorageUsedPercentage(storageInfo),
+    [storageInfo],
   );
 
   const recentFiles = useMemo(() => {
@@ -57,7 +66,13 @@ export function DashboardPage() {
     return map;
   }, [categorias]);
 
-  const stats = [
+  const stats: Array<{
+    label: string;
+    value: string;
+    icon: PhosphorIcon;
+    accent: string;
+    detail?: ReactNode;
+  }> = [
     {
       label: 'Total de Arquivos',
       value: loadingFiles ? '—' : String(arquivos.length),
@@ -68,7 +83,41 @@ export function DashboardPage() {
       label: 'Espaço Utilizado',
       value: loadingFiles ? '—' : formatBytes(totalBytes),
       icon: Database,
-      accent: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10',
+      accent: 'text-[var(--color-primary)] bg-[var(--color-primary)]/12',
+      detail: (
+        <div className="mt-2 space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-xs text-[var(--color-muted-foreground)]">
+            <span>Disponível no servidor</span>
+            <span className="font-semibold text-[var(--color-foreground)]">
+              {loadingStorage
+                ? '—'
+                : availableBytes !== undefined
+                  ? formatBytes(availableBytes)
+                  : 'Aguardando API'}
+            </span>
+          </div>
+          {totalDeviceBytes !== undefined && totalDeviceBytes > 0 && deviceUsedPercentage !== null && (
+            <>
+              <div
+                className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-surface-subtle)]"
+                role="progressbar"
+                aria-valuenow={deviceUsedPercentage}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Uso de disco do servidor"
+              >
+                <div
+                  className="h-full rounded-full bg-[var(--color-primary)] transition-all"
+                  style={{ width: `${deviceUsedPercentage}%` }}
+                />
+              </div>
+              <p className="text-[11px] text-[var(--color-muted-foreground)]">
+                Total do dispositivo: {formatBytes(totalDeviceBytes)}
+              </p>
+            </>
+          )}
+        </div>
+      ),
     },
     {
       label: 'Categorias',
@@ -105,7 +154,7 @@ export function DashboardPage() {
 
       {/* KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map(({ label, value, icon: Icon, accent }) => (
+        {stats.map(({ label, value, icon: Icon, accent, detail }) => (
           <div
             key={label}
             className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5"
@@ -121,13 +170,14 @@ export function DashboardPage() {
             <p className="mt-3 text-2xl font-bold tracking-tight text-[var(--color-foreground)]">
               {value}
             </p>
+            {detail}
           </div>
         ))}
       </div>
 
       {/* Two columns: Recent Files + Recent Activity */}
       <div className="grid gap-6 lg:grid-cols-5">
-        <section className="lg:col-span-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+        <section className="jjk-seal-top lg:col-span-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-base font-semibold">Arquivos Recentes</h2>
             <Link
@@ -178,7 +228,7 @@ export function DashboardPage() {
           )}
         </section>
 
-        <section className="lg:col-span-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
+        <section className="jjk-seal-top lg:col-span-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-base font-semibold">Atividade Recente</h2>
             <Link
